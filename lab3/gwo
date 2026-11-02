@@ -1,0 +1,42 @@
+
+import random
+
+N = int(input("Enter number of wolves: "))
+T = int(input("Enter iterations: "))
+lower = float(input("Enter lower limit: "))
+upper = float(input("Enter upper limit: "))
+
+def fitness(x):
+    return x*x - 4*x + 10
+
+wolves = [random.uniform(lower, upper) for i in range(N)]
+
+for t in range(1, T+1):
+    wolves.sort(key=fitness)
+
+    alpha = wolves[0]
+    beta = wolves[1]
+    delta = wolves[2]
+
+    a = 2 - 2*t/T
+    new_wolves = []
+
+    for x in wolves:
+        positions = []
+
+        for leader in [alpha, beta, delta]:
+            A = 2*a*random.random() - a
+            C = 2*random.random()
+            D = abs(C*leader - x)
+            positions.append(leader - A*D)
+
+        new_x = sum(positions)/3
+        new_x = max(lower, min(upper, new_x))
+        new_wolves.append(new_x)
+
+    wolves = new_wolves
+
+best = min(wolves, key=fitness)
+
+print("\nBest Position:", round(best, 4))
+print("Minimum Fitness:", round(fitness(best), 4))
