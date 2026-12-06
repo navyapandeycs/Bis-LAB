@@ -1,0 +1,75 @@
+import random
+
+N = int(input("Enter number of ants: "))
+T = int(input("Enter number of iterations: "))
+
+# Distance matrix between 4 cities
+dist = [
+    [0, 10, 15, 20],
+    [10, 0, 35, 25],
+    [15, 35, 0, 30],
+    [20, 25, 30, 0]
+]
+
+cities = 4
+pheromone = [[1.0 for j in range(cities)] for i in range(cities)]
+
+alpha = 1
+beta = 2
+rho = 0.5
+Q = 100
+
+best_route = None
+best_distance = float('inf')
+
+for t in range(T):
+    routes = []
+    lengths = []
+
+    for ant in range(N):
+        route = [random.randint(0, cities-1)]
+
+        while len(route) < cities:
+            current = route[-1]
+            unvisited = [i for i in range(cities) if i not in route]
+
+            probabilities = []
+            for city in unvisited:
+                probabilities.append(
+                    (pheromone[current][city] ** alpha) *
+                    ((1 / dist[current][city]) ** beta)
+                )
+
+            next_city = random.choices(unvisited, weights=probabilities)[0]
+            route.append(next_city)
+
+        distance = sum(dist[route[i]][route[i+1]]
+                       for i in range(cities-1))
+        distance += dist[route[-1]][route[0]]
+
+        routes.append(route)
+        lengths.append(distance)
+
+        if distance < best_distance:
+            best_distance = distance
+            best_route = route.copy()
+
+    # Pheromone evaporation
+    for i in range(cities):
+        for j in range(cities):
+            pheromone[i][j] *= (1-rho)
+
+    # Pheromone update
+    for route, length in zip(routes, lengths):
+        for i in range(cities):
+            a = route[i]
+            b = route[(i+1) % cities]
+            pheromone[a][b] += Q / length
+            pheromone[b][a] += Q / length
+
+print("\nBest Route:", end=" ")
+for city in best_route:
+    print(chr(65 + city), end=" -> ")
+print(chr(65 + best_route[0]))
+
+print("Minimum Distance:", best_distance)
