@@ -1,0 +1,54 @@
+
+import random
+
+N = int(input("Enter number of particles: "))
+T = int(input("Enter iterations: "))
+
+# Traffic cost between cities
+cost = [
+    [0, 10, 15, 20],
+    [10, 0, 25, 12],
+    [15, 25, 0, 8],
+    [20, 12, 8, 0]
+]
+
+cities = ['A', 'B', 'C', 'D']
+
+def fitness(route):
+    total = 0
+    for i in range(len(route)-1):
+        total += cost[route[i]][route[i+1]]
+    total += cost[route[-1]][route[0]]
+    return total
+
+particles = []
+
+for i in range(N):
+    route = [0, 1, 2, 3]
+    random.shuffle(route)
+    particles.append(route)
+
+pbest = [p.copy() for p in particles]
+gbest = min(pbest, key=fitness)
+
+for t in range(T):
+    for i in range(N):
+        new_route = particles[i].copy()
+        random.shuffle(new_route)
+
+        if fitness(new_route) < fitness(pbest[i]):
+            pbest[i] = new_route.copy()
+
+        particles[i] = new_route
+
+    best = min(pbest, key=fitness)
+
+    if fitness(best) < fitness(gbest):
+        gbest = best.copy()
+
+print("\nBest Route:", end=" ")
+for city in gbest:
+    print(cities[city], end=" -> ")
+print(cities[gbest[0]])
+
+print("Minimum Traffic Cost:", fitness(gbest))
