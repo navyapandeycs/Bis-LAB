@@ -1,0 +1,33 @@
+
+import random
+
+N = int(input("Enter number of nests: "))
+T = int(input("Enter iterations: "))
+lower = float(input("Enter lower limit: "))
+upper = float(input("Enter upper limit: "))
+
+def fitness(x):
+    return (x - 5)**2 + 10
+
+nests = [random.uniform(lower, upper) for i in range(N)]
+
+for t in range(T):
+    for i in range(N):
+        new = nests[i] + random.uniform(-1, 1)
+        new = max(lower, min(upper, new))
+
+        j = random.randint(0, N-1)
+
+        if fitness(new) < fitness(nests[j]):
+            nests[j] = new
+
+    # Abandon some poor nests
+    nests.sort(key=fitness)
+
+    for i in range(N//2, N):
+        nests[i] = random.uniform(lower, upper)
+
+best = min(nests, key=fitness)
+
+print("\nBest Solution:", round(best, 4))
+print("Minimum Network Cost:", round(fitness(best), 4))
